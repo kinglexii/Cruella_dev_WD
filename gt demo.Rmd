@@ -1,0 +1,90 @@
+---
+title: "GT package"
+author: "Alexandra Akaakar"
+date: '2023-06-05'
+output: html_document
+---
+---gt package 05-jun-2023
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+#install.packages
+library(tidyverse)
+library("gt")
+
+```
+
+```{r}
+flights <- read.csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2022/2022-07-12/flights.csv") %>% 
+  janitor::clean_names()#change column names from allcaps
+```
+
+
+
+```{r}
+countrypops |>
+  dplyr::filter(country_name == "Mongolia") |>
+  dplyr::select(-contains("code")) |>
+  tail(10) |>
+  gt() |>
+  data_color(
+    columns = population,
+    method = "numeric",
+    palette = c("red", "orange", "green", "blue"),
+    domain = c(2E6, 4E6)
+  )
+```
+
+```{r}
+
+sp500 |>
+  dplyr::slice_head(n = 10) |>
+  dplyr::select(date, open, close) |>
+  dplyr::arrange(-dplyr::row_number()) |>
+  gt() |>
+  fmt_currency() |>
+  text_transform(
+    fn = function(x) {
+      paste0("Date: ", x)
+    },
+    locations = cells_body(columns = date)
+  )
+
+```
+
+```{r,islands dataset}
+ islands <- 
+  tibble(
+    name = names(islands),
+    size = islands
+  ) |>
+  arrange(desc(size))
+```
+
+```{r}
+islands %>% as.tibble()|>
+  arrange(desc(size)) |>
+  slice(1:10)
+
+```
+
+```{r}
+#each row is a sammple
+wine <- read.table("http://archive.ics.uci.edu/ml/machine-learning-databases/wine/wine.data",
+          sep=",")
+
+wine
+
+#use the scatterplotMatrix() function from the car package to create scatter plot of samples 2 - 6
+car::scatterplotMatrix(wine[2:6])
+```
+
+
+```{r}
+
+
+```
+

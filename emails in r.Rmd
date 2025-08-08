@@ -1,0 +1,150 @@
+---
+title: "email r"
+output: html_document
+date: "2024-02-20"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+---rdcomclient
+```{r,rdcomclient}
+
+
+library(RDCOMClient)
+
+OutApp <- COMCreate("Outlook.Application")
+outMail = OutApp$CreateItem(0)
+
+# Get signature from outlook
+# GetInspector renders the message in html format.
+# Note that if you have not created any signatures, this will return blank
+outMail$GetInspector()
+Signature <- outMail[["HTMLbody"]]
+
+# Define the body of you email separately
+body <- "this is a test email"
+
+outMail[["To"]] = paste(groupemails[[i]])
+outMail[["subject"]] = "TEST EMAIL"
+
+# Paste the body and signatures into the email body
+outMail[["HTMLbody"]] = paste0("<p>", body, "</p>", Signature)
+
+# Add your attachment
+#outMail[["Attachments"]]$Add("C:\\Users\\Some\\Desktop\\file.csv")
+
+outMail$Send()
+
+
+```
+
+
+
+```{r,setup for email dataframe manip}
+#setup
+# run these lines every time
+library(tidyverse)
+library(devtools)
+library(RDCOMClient)
+
+
+# set working directory - where the files are located
+setwd("//office/dfs/Philanthropy-Private/AKAAKARA/MyData/My Documents/aRsenal/R for Community engagement")
+
+
+# read in the excel file of who is participating
+assign <-read_csv("//office/dfs/Philanthropy-Private/AKAAKARA/MyData/My Documents/aRsenal/R for Community engagement/CommunityEngagement from rachBorash/GroupLunchAssignments.csv")
+  
+# filter only to those who are participating this month
+optin<- assign %>%  #set ayvo and smart to 0
+  filter(MARAPR==1) # THIS CHANGES EACH MONTH
+
+```
+
+```{r,email dataframe manip}
+#objective take datafarame and rearrange it
+
+
+# calculate number of groups
+numGroups<-floor(nrow(optin)/4) 
+
+#randomly rearrange the dataframe of people, for random assignment
+optin<-optin[order(runif(nrow(optin))), ]
+
+# create a vector of group numbers (e.g., if four groups: 1, 2, 3, 4, 1, 2, 3, 4,...)
+bins<-rep(1:numGroups, nrow(optin) / 4)
+
+# split into groups based on the vector of group numbers
+groups<-split(optin, bins)
+
+# print the groups
+groups 
+
+
+```
+
+```{r, create email groups}
+
+# create an empty list that is the length of the number of groups
+groupemails = list(numGroups)
+
+
+# for each entry in the list, put the email addresses of the people in the group
+for (i in 1:numGroups){
+  j = 1
+  groupemails[[i]]<-paste(groups[[i]]$Email[1])
+  for (j in 2:nrow(groups[[i]])){
+    groupemails[[i]]<-paste(groups[[i]]$Email[j], groupemails[[i]], sep=";")
+  }
+}
+
+```
+
+
+```{r,sending email for each group}
+
+# send emails ####
+# for each group...
+for (i in 1:numGroups){
+   # create the email object and reference createitem element
+  OutApp <- COMCreate("Outlook.Application")
+  outMail = OutApp$CreateItem(0)
+# paste the emails of the group members in the "To" line
+  outMail[["To"]] = paste(groupemails[[i]])
+  # subject line
+  outMail[["subject"]] = paste("JCP Lunch Group")
+  # email text
+ outMail[["body"]]  = ("Greetings From the Bottom of the Winter season  JCP Colleagues!!
+    
+    You will find copied on this email your March/April Lunch Group members.
+    
+    As we inch futher into the year,
+    
+    it could get understandably hectic in our schedules. With that in mind,
+    _ Do not underestimate the power of a simple coffee conversation catch-up between coworkers.
+    _ Do not feel pressured to have all group members present at each available connection opportunity
+    _ Do feel perfectly fine to have smaller group outings that mix and match according to member availability
+    _ Do find time to connect with individuals in your groups virtually or physically
+    
+   
+    It's up to you all to choose a day, time, and location that works for you!
+    
+    Optimus_Prime")
+  
+    # send email
+  outMail$Send()
+}
+
+```
+
+
+---sendmailR
+
+
+---blastula
+```{r}
+
+```
+

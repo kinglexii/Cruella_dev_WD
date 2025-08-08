@@ -1,0 +1,38 @@
+---
+title: "USDA_Data"
+output: html_document
+date: "2023-10-25"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+This data product summarizes the adoption of herbicide-tolerant and insect-resistant corn, cotton, and soybeans. The tables below provide data obtained by USDA's National Agricultural Statistics Service (NASS) in the June Agricultural Survey for 2000–23. ERS does not modify the data published in the annual NASS Acreage report.
+
+USDA does not collect or disseminate information about global genetically engineered (GE) seed use. However, the International Service for the Acquisition of Agri-biotech Applications (ISAAA) does produce estimates of global GE acreage in their brief, Global Status of Commercialized Biotech/GM Crops: 2019, which is available on the ISAAA website along with other resources.
+source; https://www.ers.usda.gov/data-products/adoption-of-genetically-engineered-crops-in-the-u-s/
+
+```{r}
+library(tidyverse)
+```
+
+
+```{r}
+BiotechCropsAllTables2023 <- read.csv("~/GitHub/Cruella_dev_WD/BiotechCropsAllTables2023.csv") %>%  group_by(Table)
+```
+
+```{r}
+unique(BiotechCropsAllTables2023$Table)
+```
+
+
+```{r}
+split(BiotechCropsAllTables2023,BiotechCropsAllTables2023$Table)
+```
+
+```{r}
+unique(BiotechCropsAllTables2023$Attribute)
+```
+

@@ -1,0 +1,235 @@
+---
+title: "functional playground"
+author: "Alexandra Akaakar"
+date: "2024-04-23"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+```{r, data.validator package function}
+## DATA validation
+
+# Initialize the report
+report <- data_validation_report() # Add validation to the report validate(data = df_iris, description = "Iris Dataset Validation Test") %>%
+validate_cols(predicate = in_set(c("Setosa", "Virginica", "Versicolor")), variety, description = "Correct species category") %>%
+  validate_cols(predicate = not_na, sepal.length:variety, description = "No missing values") %>%
+  validate_cols(predicate = between(0, 10), sepal.length, description = "Column sepal.length between 0 and 10") %>%
+  validate_cols(predicate = between(0, 10), sepal.width, description = "Column sepal.width between 0 and 10") %>%
+  add_results(report = report)
+# Print the report
+print(report)
+
+
+```
+
+
+```{r, assertive programming in r}
+
+customised <- function(data){
+  
+  unique_values <- n_distinct(data)
+  return(unique_values)
+}
+
+customise_asserts <- function(data){
+  counties_number <- n_distinct(data$Counties)
+  return(counties_number)
+  
+  apply(data,1,n_distinct)
+}
+
+```
+
+```{r,test that}
+
+
+test_that("there are five counties",{
+  expect_equal(unique(data$County),5 )
+              
+})
+         
+          
+          
+```
+
+
+```{r, export this function PG}
+exportthis <- function(dataframe,new_name,filepath){
+ # Rename the dataframe
+  assign(new_name, dataframe, envir = .GlobalEnv)
+    
+   # Create the full file path with .csv extension if not provided
+  if (!grepl("\\.csv$", filepath)) {
+    filepath <- paste0(filepath, ".csv")
+  }
+  
+  # Export the dataframe as a CSV to the provided filepath
+  write.csv(get(new_name), file = filepath, row.names=FALSE,quote = FALSE)
+  
+  message("Dataframe renamed and exported successfully.")
+  
+  
+  path <- "//office.ads.gvsu.edu/dfs/Philanthropy-Data/STAFF-SHARED-DRIVE/AkaakarAlex/aRsenal/exports/"
+  #filename <- as.character(filename)
+  write.csv(data, paste0(path,filename, ".csv"), row.names=FALSE,quote = FALSE)
+}
+
+exportthis(mstep,"mstepdata","//office.ads.gvsu.edu/dfs/Philanthropy-Data/STAFF-SHARED-DRIVE/AkaakarAlex/aRsenal/exports/")
+```
+
+
+```{r, export this function PG}
+rename_export_csv <- function(dataframe, new_name, filepath) {
+  # Rename the dataframe
+  assign(new_name, dataframe, envir = .GlobalEnv)
+  
+  # Create the full file path with .csv extension if not provided
+  if (!grepl("\\.csv$", filepath)) {
+    filepath <- paste0(filepath, ".csv")
+  }
+  
+  # Export the dataframe as a CSV to the provided filepath
+  write.csv(get(new_name), file = filepath, row.names=FALSE,quote = FALSE)
+  
+  message("Dataframe renamed and exported successfully.")
+}
+
+# Example usage:
+# Define a sample dataframe
+sample_df <- data.frame(
+  ID = 1:5,
+  Value = c(10, 20, 30, 40, 50)
+)
+
+# Call the function to rename and export the dataframe
+export_renamed_csv(sample_df, "renamed_df", "path/to/save/renamed_dataframe.csv")
+```
+
+
+```{r, export this function PG}
+export_this_csv <- function(dataframe, new_name, filepath) {
+  
+  #assign dataframe to global env
+  assign("new_name", dataframe, envir = .GlobalEnv)
+  
+  # Create the full file path with .csv extension if not provided
+  if (!grepl("\\.csv$", filepath)) {
+    filepath <- paste0(filepath, ".csv")
+  }
+  
+  # Export the dataframe as a CSV to the provided filepath
+  write.csv(get(new_name), file = filepath, row.names=FALSE,quote = FALSE)
+  
+  message("Dataframe exported successfully.")
+}
+
+write.csv(grad_tbldata_labelled_rmf, paste0(path, "grad_tbldata_labelled_2023_rmf.csv"), row.names=FALSE,quote = FALSE)
+export_this_csv(mstep,"mstep2","//office.ads.gvsu.edu/dfs/Philanthropy-Data/STAFF-SHARED-DRIVE/AkaakarAlex/aRsenal/exports/")
+```
+
+
+```{r, export to }
+export_to <- function(data) {
+  
+    assert_that(   
+    is.data.frame(data) 
+    msg = "the data to be exported is a dataframe"
+  )
+  
+  # set file path
+  path <- "//office.ads.gvsu.edu/dfs/Philanthropy-Data/STAFF-SHARED-DRIVE/AkaakarAlex/aRsenal/exports/"
+  filename <- 
+  
+  # Export the dataframe as a CSV to the provided filepath
+  data %>% as.data.frame() %>% 
+  write.csv(,paste0(path, ".csv"), row.names=FALSE,quote = FALSE)
+  
+  message("Dataframe exported successfully.")
+}
+
+
+export_to(mstep)
+
+```
+
+at the end of all data processing we do the same steps. turn these steps into a function and call it the final function
+
+```{r,database format}
+Database_format <- function( ){
+  
+# link to INDIDs and transform to TBL_DATA format
+mstep_tbldata_labelled <- merge(mstep_all_records, inds, by=c("Variable", "Subject", "Grade", "Subgroup")) %>% 
+  filter(!is.na(INDID) & str_sub(gid,1,4)==2641 | str_sub(gid,1,4)==2608) %>% 
+  mutate(INDID = INDID,
+         GEOTYPEID = gtid,
+         GEOID = gid, 
+         DATAID = '',
+         DATAVALUE = est,
+         DATEYEAR = year,
+         SOURCEID = case_when(TestType=="PSAT" ~ 104,
+                              TestType=="M-STEP" ~ 89),
+         MOE = ifelse(is.na(moe), '', moe),
+         RELIABILITY = '',
+         GEOID_LABEL = gid_label,
+         INDICATOR_LABEL = SHORTLABEL) %>% 
+  select(INDID, GEOTYPEID, GEOID, DATAID, DATAVALUE, DATEYEAR, SOURCEID, MOE, RELIABILITY, GEOID_LABEL, INDICATOR_LABEL)
+
+mstep_tbldata <- mstep_tbldata_labelled %>% 
+  select(INDID, GEOTYPEID, GEOID, DATAID, DATAVALUE, DATEYEAR, SOURCEID, MOE, RELIABILITY)
+
+# export files to load to data base - commented out to avoid accidentally overwriting a file
+write.csv(mstep_tbldata_labelled, paste0(path, "mstep_tbldata_labelled_kc_20_21.csv"), row.names=FALSE)
+write.csv(mstep_tbldata, paste0(path, "mstep_tbldata_kc_20_21.csv"), row.names=FALSE)
+
+# link to INDIDs and transform to TBL_DATA format
+mstep_tbldata_labelled <- merge(mstep_all_records, inds, by=c("Variable", "Subject", "Grade", "Subgroup")) %>% 
+  filter(!is.na(INDID) & str_sub(gid,1,4)!=2641 & str_sub(gid,1,4)!=2608) %>% 
+  mutate(INDID = INDID,
+         GEOTYPEID = gtid,
+         GEOID = gid, 
+         DATAID = '',
+         DATAVALUE = est,
+         DATEYEAR = year,
+         SOURCEID = case_when(TestType=="PSAT" ~ 104,
+                              TestType=="M-STEP" ~ 89),
+         MOE = ifelse(is.na(moe), '', moe),
+         RELIABILITY = '',
+         GEOID_LABEL = gid_label,
+         INDICATOR_LABEL = SHORTLABEL) %>% 
+  select(INDID, GEOTYPEID, GEOID, DATAID, DATAVALUE, DATEYEAR, SOURCEID, MOE, RELIABILITY, GEOID_LABEL, INDICATOR_LABEL)
+
+mstep_tbldata <- mstep_tbldata_labelled %>% 
+  select(INDID, GEOTYPEID, GEOID, DATAID, DATAVALUE, DATEYEAR, SOURCEID, MOE, RELIABILITY)
+
+# export files to load to data base - commented out to avoid accidentally overwriting a file
+#write.csv(mstep_tbldata_labelled, paste0(path, "mstep_tbldata_labelled_rmf_20_21.csv"), row.names=FALSE)
+#write.csv(mstep_tbldata, paste0(path, "mstep_tbldata_rmf_20_21.csv"), row.names=FALSE)
+}
+```
+
+```{r}
+#set gid
+
+mstep_set_gid_gtid <- function(data ){
+  data %>% 
+  # only need records for state, kent, and genesee ISDs for RMF & KConnect
+  filter(Subject == "Science" & ISDCode == 41 & TestType == "M-STEP") %>% 
+  # create geoids, geotypeids, year, geoid labels
+  mutate(gid = as.numeric(case_when(ISDCode == 0 & DistrictCode == 0 & BuildingCode == 0 ~ 26,
+                                    ISDCode != 0 & DistrictCode == 0 & BuildingCode == 0 ~ 2600 + ISDCode, 
+                                    ISDCode != 0 & DistrictCode != 0 & BuildingCode == 0 ~ 2600000 + DistrictCode,
+                                    ISDCode != 0 & DistrictCode != 0 & BuildingCode != 0 ~ 260000000000 + DistrictCode * 100000 + BuildingCode)),
+         gtid = as.numeric(case_when(ISDCode == 0 & DistrictCode == 0 & BuildingCode == 0 ~ 2,
+                                     ISDCode != 0 & DistrictCode == 0 & BuildingCode == 0 ~ 206, 
+                                     ISDCode != 0 & DistrictCode != 0 & BuildingCode == 0 ~ 87,
+                                     ISDCode != 0 & DistrictCode != 0 & BuildingCode != 0 ~ 88)),
+         year = paste0('20', substr(SchoolYear,6,7)),
+         gid_label = paste(ISDName, " - ", DistrictName, " - ", BuildingName))
+}
+
+```
+
